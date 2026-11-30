@@ -2,6 +2,7 @@ package br.com.raimundo.estoque.repository;
 
 import br.com.raimundo.estoque.model.Movimentacao;
 
+import java.time.Instant;
 import java.util.List;
 
 public interface MovimentacaoRepository {
@@ -11,4 +12,6 @@ public interface MovimentacaoRepository {
     List<Movimentacao> listarTodas();
 
     List<Movimentacao> listarPorProduto(Long produtoId);
+
+    List<Movimentacao> listarPorPeriodo(Instant inicio, Instant fim);
 }

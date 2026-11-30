@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -72,5 +73,20 @@ public class MovimentacaoService {
         return new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Produto não encontrado: " + produtoId
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<MovimentacaoResponse> listarPorPeriodo(Instant inicio, Instant fim) {
+        if (!inicio.isBefore(fim)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O início do período deve ser anterior ao fim."
+            );
+        }
+
+        return movimentacaoRepository.listarPorPeriodo(inicio, fim)
+                .stream()
+                .map(MovimentacaoResponse::de)
+                .toList();
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -56,5 +57,13 @@ public class MovimentacaoController {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, "A entrada ultrapassa o limite de estoque."
         );
+    }
+
+    @GetMapping("/periodo")
+    public List<MovimentacaoResponse> listarPorPeriodo(
+            @RequestParam("inicio") Instant inicio,
+            @RequestParam("fim") Instant fim) {
+
+        return movimentacaoService.listarPorPeriodo(inicio, fim);
     }
 }

@@ -8,6 +8,7 @@ import java.time.Instant;
 public record MovimentacaoResponse(
         Long id,
         Long produtoId,
+        String nomeProduto,
         TipoMovimentacao tipo,
         long quantidade,
         Instant dataMovimentacao
@@ -16,6 +17,7 @@ public record MovimentacaoResponse(
         return new MovimentacaoResponse(
                 movimentacao.getId(),
                 movimentacao.getProduto().getId(),
+                movimentacao.getProduto().getNome(),
                 movimentacao.getTipo(),
                 movimentacao.getQuantidade(),
                 movimentacao.getDataMovimentacao()

@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 
 @Repository
@@ -22,7 +23,9 @@ public class MovimentacaoRepositoryJpa implements MovimentacaoRepository {
     @Override
     public List<Movimentacao> listarTodas() {
         return entityManager.createQuery("""
-            select m from Movimentacao m
+            select m
+            from Movimentacao m
+            join fetch m.produto
             order by m.dataMovimentacao desc, m.id desc
             """, Movimentacao.class)
                 .getResultList();
@@ -37,6 +40,19 @@ public class MovimentacaoRepositoryJpa implements MovimentacaoRepository {
             """, Movimentacao.class)
 
                 .setParameter("produtoId", produtoId)
+                .getResultList();
+    }
+
+    @Override
+    public List<Movimentacao> listarPorPeriodo(Instant inicio, Instant fim) {
+        return entityManager.createQuery("""
+            select m from Movimentacao m
+            where m.dataMovimentacao >= :inicio
+              and m.dataMovimentacao < :fim
+            order by m.dataMovimentacao desc, m.id desc
+            """, Movimentacao.class)
+                .setParameter("inicio", inicio)
+                .setParameter("fim", fim)
                 .getResultList();
     }
 }
