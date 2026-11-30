@@ -28,6 +28,12 @@ public class MovimentacaoController {
         this.movimentacaoService = movimentacaoService;
     }
 
+    @GetMapping
+    public List<MovimentacaoResponse> listar(
+            @RequestParam(name = "produtoId", required = false) Long produtoId) {
+        return movimentacaoService.listar(produtoId);
+    }
+
     @PostMapping("/entradas")
     @ResponseStatus(HttpStatus.CREATED)
     public MovimentacaoResponse registrarEntrada(
@@ -44,12 +50,6 @@ public class MovimentacaoController {
         return movimentacaoService.registrarSaida(
                 pedido.produtoId(), pedido.quantidade()
         );
-    }
-
-    @GetMapping
-    public List<MovimentacaoResponse> listar(
-            @RequestParam(name = "produtoId", required = false) Long produtoId) {
-        return movimentacaoService.listar(produtoId);
     }
 
     @ExceptionHandler(ArithmeticException.class)
