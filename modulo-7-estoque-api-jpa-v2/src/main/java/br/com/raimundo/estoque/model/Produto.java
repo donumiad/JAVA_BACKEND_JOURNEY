@@ -1,13 +1,6 @@
 package br.com.raimundo.estoque.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 
@@ -23,6 +16,10 @@ public class Produto {
             allocationSize = 1
     )
     private Long id;
+
+    @Version
+    @Column(name = "versao", nullable = false)
+    private long versao;
 
     @Column(name = "nome", nullable = false, length = 300)
     private String nome;
@@ -81,6 +78,10 @@ public class Produto {
         }
         this.estoque -= quantidade;
         return true;
+    }
+
+    public long getVersao() {
+        return versao;
     }
 
     public Long getId() {

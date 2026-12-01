@@ -1,0 +1,2 @@
+ALTER TABLE produtos
+    ADD COLUMN versao BIGINT NOT NULL DEFAULT 0;
