@@ -3,10 +3,13 @@ package br.com.raimundo.estoque;
 import br.com.raimundo.estoque.model.Dimensoes;
 import br.com.raimundo.estoque.model.Movimentacao;
 import br.com.raimundo.estoque.model.Produto;
+import br.com.raimundo.estoque.repository.ProdutoRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -21,6 +24,40 @@ class ProdutoContextoPersistenciaTest {
 
     @PersistenceContext
     private EntityManager entityManager;
+    @Autowired
+    private ProdutoRepository produtoRepository;
+
+
+
+    @Test
+    void deveAguardarLiberacaoDoBloqueioPessimista() {
+
+        Long id = 24L;
+
+        System.out.println("=== BRUNO SOLICITOU O PRODUTO ===");
+
+        Produto produto = produtoRepository
+                .buscarParaMovimentar(id)
+                .orElseThrow();
+
+        System.out.println("=== BRUNO OBTEVE O PRODUTO ===");
+
+        assertEquals("Mouse bloqueio pessimista", produto.getNome());
+        assertEquals(12L, produto.getEstoque());
+        assertEquals(1L, produto.getVersao());
+
+        produto.adicionarEstoque(5);
+
+        entityManager.flush();
+
+        assertEquals(17L, produto.getEstoque());
+        assertEquals(2L, produto.getVersao());
+
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+
+        System.out.println("=== BRUNO FINALIZOU ===");
+    }
 
     @Test
     void deveReutilizarOProdutoAteLimparOContexto() {
@@ -211,5 +248,45 @@ class ProdutoContextoPersistenciaTest {
         assertEquals("Teclado", resultado.get(0).getProduto().getNome());
         assertEquals("Mouse", resultado.get(1).getProduto().getNome());
         assertEquals("Teclado", resultado.get(2).getProduto().getNome());
+    }
+
+    @Test
+    void deveManterEstoqueNoBancoAoAlterarProdutoDetached() {
+        Produto teclado = new Produto(
+                "Teclado detach", new BigDecimal("150.00"), new Dimensoes(45, 5, 15));
+        teclado.adicionarEstoque(10);
+        entityManager.persist(teclado);
+        entityManager.flush();
+
+        Long id = teclado.getId();
+        entityManager.clear();
+        Produto produto = entityManager.find(Produto.class, id);
+
+        assertTrue(entityManager.contains(produto));
+
+        produto.adicionarEstoque(2);
+        produto.adicionarEstoque(3);
+
+        System.out.println("=== PRIMEIRO FLUSH ===");
+        entityManager.flush();
+
+        System.out.println("=== SEGUNDO FLUSH ===");
+        entityManager.flush();
+
+        System.out.println("=== FIM DOS FLUSHES ===");
+
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+
+        TestTransaction.start();
+        Produto relido = entityManager.find(Produto.class, id);
+        long estoqueGravado = relido.getEstoque();
+
+        // O saldo já foi lido. Excluímos o registro criado pelo próprio teste.
+        entityManager.remove(relido);
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+
+        assertEquals(15L, estoqueGravado);
     }
 }

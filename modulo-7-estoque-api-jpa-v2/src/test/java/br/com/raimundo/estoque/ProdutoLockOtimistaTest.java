@@ -35,10 +35,12 @@ class ProdutoLockOtimistaTest {
         try {
             simularDoisOperadores(produtoId);
 
-            long saldoConfirmado = fabrica.callInTransaction(em ->
-                    em.find(Produto.class, produtoId).getEstoque()
+            Produto produtoConfirmado = fabrica.callInTransaction(em ->
+                    em.find(Produto.class, produtoId)
             );
-            assertEquals(12L, saldoConfirmado);
+
+            assertEquals(12L, produtoConfirmado.getEstoque());
+            assertEquals(1, produtoConfirmado.getVersao());
         } finally {
             fabrica.runInTransaction(em ->
                     em.remove(em.find(Produto.class, produtoId))
